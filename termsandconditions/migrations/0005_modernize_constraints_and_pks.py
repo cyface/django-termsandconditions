@@ -4,10 +4,9 @@ Replaces ``Meta.unique_together`` with a named ``UniqueConstraint``, moves
 the slug default to a callable so ``DEFAULT_TERMS_SLUG`` is read per row,
 and widens both primary keys to ``BigAutoField``.
 
-The primary key change rewrites the id column on both tables.  On a large
-``usertermsandconditions`` table run this during a maintenance window, or
-pin the old behaviour by setting ``default_auto_field`` back to
-``django.db.models.AutoField`` on your own AppConfig subclass.
+The primary key change rewrites both tables and locks them while it runs.  On
+a large ``usertermsandconditions`` table run this during a maintenance window.
+Setting ``default_auto_field`` on an AppConfig subclass does not skip it.
 """
 
 

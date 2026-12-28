@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.0.0 (unreleased)
+## 3.0.0 (2026-12-27)
 
 A major release. Social-auth pipeline support is gone, the app has been brought
 up to current Django and Python practice, and a migration ships with it.
@@ -20,10 +20,9 @@ up to current Django and Python practice, and a migration ships with it.
 - **New migration `0005_modernize_constraints_and_pks`.** It replaces
   `Meta.unique_together` with a named `UniqueConstraint`, makes the terms slug
   default a callable, and widens both primary keys to `BigAutoField`. The
-  primary key change rewrites the `id` column on both tables — run it in a
-  maintenance window if `usertermsandconditions` is large, or subclass the
-  AppConfig with `default_auto_field = "django.db.models.AutoField"` to keep
-  the old width.
+  primary key change rewrites both tables and locks them while it runs, so use
+  a maintenance window if `usertermsandconditions` is large. Setting
+  `default_auto_field` on an AppConfig subclass does not skip it.
 - **`UserTermsAndConditionsModelForm` renamed to `UserTermsAndConditionsForm`.**
   It was never a `ModelForm`. `AcceptTermsView` is now a `FormView` rather than
   a `CreateView`.
@@ -79,7 +78,7 @@ up to current Django and Python practice, and a migration ships with it.
 - The admin gained search, filtering, date drill-down and `list_select_related`
   on both models.
 - `remove_old_version_acceptance` now reports how many records it deleted.
-- Test suite grew from 31 to 112 tests and moved to a top-level `tests/` package
+- Test suite grew from 31 to 119 tests and moved to a top-level `tests/` package
   (so it is no longer shipped in the wheel). Statement and branch coverage of
   `termsandconditions/` is 100%.
 
@@ -182,6 +181,12 @@ up to current Django and Python practice, and a migration ships with it.
 - CI runs a separate lint job (`ruff check`, `ruff format --check`, and
   `makemigrations --check`) and tests the full Python × Django matrix with
   deprecation warnings enabled (`-Wa`).
+
+## 2.1.2 (2026-12-27)
+
+- **Security: the terms email subject is no longer taken from the request.** An
+  anonymous visitor could choose the subject of an email sent from the site's
+  address. This is a backport of the fix listed under 3.0.0.
 
 ## 2.1.1 and earlier
 
