@@ -36,9 +36,12 @@ class EmailTermsForm(forms.Form):
     of terms the user has outstanding, not just one.  Any version may be sent,
     active or not — ``/terms/email/<slug>/<version>/`` exists to mail a
     specific one, and sending a copy grants nothing.
+
+    The subject line is deliberately not a field: the page is open to anonymous
+    visitors, so anything posted here could be sent to a stranger in the site's
+    name.  ``EmailTermsView`` builds it from the selected terms instead.
     """
 
-    email_subject = forms.CharField(widget=forms.HiddenInput())
     email_address = forms.EmailField()
     returnTo = forms.CharField(required=False, initial="/", widget=forms.HiddenInput())
     terms = forms.ModelMultipleChoiceField(

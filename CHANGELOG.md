@@ -85,6 +85,13 @@ up to current Django and Python practice, and a migration ships with it.
 
 ### Fixed
 
+- **The terms email subject is no longer taken from the request.** The email
+  page is open to anonymous visitors and used a hidden `email_subject` field as
+  the subject line, so anyone could send a subject of their choosing from the
+  site's address to any recipient. The field is gone from `EmailTermsForm`; the
+  view builds the subject from the names of the terms being sent, and a posted
+  `email_subject` is ignored. Override `EmailTermsView.get_email_subject` to
+  customize it.
 - **A version dated in the future can no longer be accepted early.** The accept
   view recorded any `TermsAndConditions` primary key the client posted. Posting
   the id of a version whose `date_active` had not arrived created an acceptance
