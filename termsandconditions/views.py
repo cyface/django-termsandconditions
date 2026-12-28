@@ -1,7 +1,7 @@
 """Views for the termsandconditions app."""
 
 import logging
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from smtplib import SMTPException
 
 from django.conf import settings
@@ -181,12 +181,18 @@ class EmailTermsView(GetTermsViewMixin, FormView):
 
     def get_context_data(self, **kwargs) -> dict:
         context = super().get_context_data(**kwargs)
-        # One label for however many sets of terms the URL resolved to, used
-        # for both the heading and the default subject line.
+        # One label for however many sets of terms the URL resolved to.
         context["terms_names"] = ", ".join(
             terms.name for terms in context["form"].initial["terms"]
         )
         return context
+
+    @staticmethod
+    def get_email_subject(terms_list: Iterable[TermsAndConditions]) -> str:
+        """Build the subject from the terms being sent, never from the request."""
+        names = ", ".join(terms.name for terms in terms_list)
+        # Collapse whitespace: a line break in a name is not a legal header.
+        return " ".join(f"{_('You Requested:')} {names}".split())
 
     def form_valid(self, form: EmailTermsForm) -> HttpResponse:
         template = get_template("termsandconditions/tc_email_terms.html")
@@ -196,7 +202,7 @@ class EmailTermsView(GetTermsViewMixin, FormView):
 
         try:
             send_mail(
-                form.cleaned_data.get("email_subject", _("Terms")),
+                self.get_email_subject(form.cleaned_data["terms"]),
                 template_rendered,
                 settings.DEFAULT_FROM_EMAIL,
                 [form.cleaned_data.get("email_address")],

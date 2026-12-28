@@ -272,7 +272,6 @@ class EmailTermsViewTests(TermsTestCase):
             "/terms/email/",
             {
                 "email_address": "foo@foo.com",
-                "email_subject": "Terms Email",
                 "terms": self.terms2.pk,
                 "returnTo": "/",
             },
@@ -310,15 +309,50 @@ class EmailTermsViewTests(TermsTestCase):
         self.assertIn(self.terms1.text, mail.outbox[0].body)
 
     def test_the_subject_line_names_the_terms(self):
-        response = self.client.get("/terms/email/site-terms/2.0/")
-        self.assertContains(response, "You Requested: Site Terms")
+        self.client.post(
+            "/terms/email/",
+            {
+                "email_address": "foo@foo.com",
+                "terms": [self.terms2.pk, self.terms3.pk],
+            },
+        )
+        subject = mail.outbox[0].subject
+        self.assertTrue(subject.startswith("You Requested: "))
+        self.assertIn(self.terms2.name, subject)
+        self.assertIn(self.terms3.name, subject)
+
+    def test_a_posted_subject_is_ignored(self):
+        # The page is open to anonymous visitors, so a client-chosen subject
+        # would let anyone send their own message from the site's address.
+        for posted in ("Account locked: https://evil.example/", "a\nBcc: x@foo.com"):
+            with self.subTest(posted=posted):
+                mail.outbox.clear()
+                self.client.post(
+                    "/terms/email/",
+                    {
+                        "email_address": "foo@foo.com",
+                        "email_subject": posted,
+                        "terms": self.terms2.pk,
+                    },
+                )
+                self.assertEqual(1, len(mail.outbox))
+                self.assertEqual(
+                    f"You Requested: {self.terms2.name}", mail.outbox[0].subject
+                )
+
+    def test_a_line_break_in_a_terms_name_does_not_break_the_subject(self):
+        TermsAndConditions.objects.filter(pk=self.terms2.pk).update(name="Site\nTerms")
+        self.client.post(
+            "/terms/email/",
+            {"email_address": "foo@foo.com", "terms": self.terms2.pk},
+        )
+        self.assertEqual("You Requested: Site Terms", mail.outbox[0].subject)
 
     def test_emailing_without_a_slug_sends_every_outstanding_terms(self):
         self.client.post(
             "/terms/email/",
             {
                 "email_address": "foo@foo.com",
-                "email_subject": "Terms Email",
                 "terms": [self.terms2.pk, self.terms3.pk],
                 "returnTo": "/",
             },
@@ -332,7 +366,6 @@ class EmailTermsViewTests(TermsTestCase):
             "/terms/email/",
             {
                 "email_address": "INVALID EMAIL ADDRESS",
-                "email_subject": "Terms Email",
                 "terms": self.terms2.pk,
                 "returnTo": "/",
             },

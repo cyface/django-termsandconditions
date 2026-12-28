@@ -12,8 +12,6 @@
             <label for="{{ form.email_address.id_for_label }}">{% translate 'Email To:' %}</label>{{ form.email_address }}
             {{ form.terms }}
             {{ form.returnTo }}
-            <input type="hidden" id="id_email_subject" name="email_subject"
-                   value="{% translate 'You Requested:' %} {{ terms_names }}">
             <p><button type="submit">{% translate 'Send' %}</button></p>
         </form>
     </section>
