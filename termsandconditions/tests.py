@@ -506,9 +506,7 @@ class TermsAndConditionsTests(TestCase):
                     },
                 )
                 self.assertEqual(1, len(mail.outbox))
-                self.assertEqual(
-                    f"You Requested: {terms.name}", mail.outbox[0].subject
-                )
+                self.assertEqual(f"You Requested: {terms.name}", mail.outbox[0].subject)
 
 
 class TermsAndConditionsTemplateTagsTestCase(TestCase):
