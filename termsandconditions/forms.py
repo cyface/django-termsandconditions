@@ -36,7 +36,6 @@ class UserTermsAndConditionsModelForm(forms.Form):
 class EmailTermsForm(forms.Form):
     """Form used to collect email address to send terms and conditions to."""
 
-    email_subject = forms.CharField(widget=forms.HiddenInput())
     email_address = forms.EmailField()
     returnTo = forms.CharField(required=False, initial="/", widget=forms.HiddenInput())
     terms = forms.ModelChoiceField(

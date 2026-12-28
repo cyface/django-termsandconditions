@@ -159,6 +159,12 @@ class EmailTermsView(FormView, GetTermsViewMixin):
 
         return {"terms": terms, "returnTo": return_to}
 
+    @staticmethod
+    def get_email_subject(terms):
+        """Builds the subject from the terms being sent, never from the request"""
+        # Collapse whitespace: a line break in a name is not a legal header.
+        return " ".join(f"{_('You Requested:')} {terms.name}".split())
+
     def form_valid(self, form):
         """Override of CreateView method, sends the email."""
         LOGGER.debug("termsandconditions.views.EmailTermsView.form_valid")
@@ -171,7 +177,7 @@ class EmailTermsView(FormView, GetTermsViewMixin):
 
         try:
             send_mail(
-                form.cleaned_data.get("email_subject", _("Terms")),
+                self.get_email_subject(form.cleaned_data["terms"]),
                 template_rendered,
                 settings.DEFAULT_FROM_EMAIL,
                 [form.cleaned_data.get("email_address")],

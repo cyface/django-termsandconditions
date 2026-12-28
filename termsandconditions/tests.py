@@ -469,7 +469,6 @@ class TermsAndConditionsTests(TestCase):
             "/terms/email/",
             {
                 "email_address": "foo@foo.com",
-                "email_subject": "Terms Email",
                 "terms": 2,
                 "returnTo": "/",
             },
@@ -485,13 +484,31 @@ class TermsAndConditionsTests(TestCase):
             "/terms/email/",
             {
                 "email_address": "INVALID EMAIL ADDRESS",
-                "email_subject": "Terms Email",
                 "terms": 2,
                 "returnTo": "/",
             },
             follow=True,
         )
         self.assertContains(email_fail_response, "Invalid")
+
+    def test_posted_email_subject_is_ignored(self):
+        """Anonymous visitors must not be able to choose the subject line"""
+        terms = TermsAndConditions.objects.get(pk=2)
+        for posted in ("Account locked: https://evil.example/", "a\nBcc: x@foo.com"):
+            with self.subTest(posted=posted):
+                mail.outbox.clear()
+                self.client.post(
+                    "/terms/email/",
+                    {
+                        "email_address": "foo@foo.com",
+                        "email_subject": posted,
+                        "terms": terms.pk,
+                    },
+                )
+                self.assertEqual(1, len(mail.outbox))
+                self.assertEqual(
+                    f"You Requested: {terms.name}", mail.outbox[0].subject
+                )
 
 
 class TermsAndConditionsTemplateTagsTestCase(TestCase):
